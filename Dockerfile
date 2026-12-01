@@ -14,7 +14,8 @@ COPY package*.json ./
 
 
 # Install ALL dependencies (including devDeps needed for build)
-RUN npm install
+# --ignore-scripts: postinstall (prisma generate) needs the schema, which is copied later
+RUN npm install --ignore-scripts
 
 # Copy source
 COPY . .
@@ -36,8 +37,8 @@ RUN apt-get update -y && apt-get install -y openssl && rm -rf /var/lib/apt/lists
 # Copy package files
 COPY package*.json ./
 
-# Install production dependencies only
-RUN npm install --omit=dev
+# Install production dependencies only (Prisma client is copied from the builder stage)
+RUN npm install --omit=dev --ignore-scripts
 
 # Copy built dist from builder
 COPY --from=builder /app/dist ./dist
